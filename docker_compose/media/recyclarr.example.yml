@@ -98,6 +98,30 @@ sonarr:
         - trash_id: e3f37512790f00d0e89e54fe5e790d1c  # [Required] Golden Rule UHD
         - trash_id: 35fb4585dcd9e2a5ac732e4309f5a45a  # [Streaming Services] Asian
     custom_formats:
+      # Dolby Vision WITHOUT an HDR10 fallback layer — hard block, every profile.
+      #
+      # DV Profile 5 (common on Apple TV+ / Disney+ / Netflix WEB-DLs) carries ONLY a
+      # Dolby Vision layer in a proprietary IPTPQc2 colour space. A client that cannot
+      # decode DV has nothing to fall back to: Plex refuses with "DoVi (Profile 5) color
+      # space is not supported", or it plays with purple/green colours. Profile 7/8
+      # releases also carry HDR10 and degrade cleanly, so they are NOT blocked.
+      # The living-room TV's Plex app can't do P5, so P5 is unplayable for us.
+      #
+      # TRaSH's "DV (w/o HDR fallback)": a WEB release titled DV/DoVi with no HDR tag.
+      # Title-based, so it is a heuristic (a mislabelled P8 gets blocked too) — that's
+      # the safe direction to be wrong in. Applied to the HD and anime profiles as well
+      # as 2160p: 1080p DV-only WEB-DLs exist, and -10000 is below every
+      # min_format_score here (lowest is -500), so it is a hard reject everywhere.
+      # https://trash-guides.info/Sonarr/sonarr-collection-of-custom-formats/#dv-wo-hdr-fallback
+      - trash_ids:
+          - 9b27ab6498ec0f31a3353992e19434ca  # DV (w/o HDR fallback)
+        assign_scores_to:
+          - name: WEB-2160p (Combined)
+            score: -10000
+          - name: HD Bluray + WEB
+            score: -10000
+          - name: "[Anime] Remux-1080p"
+            score: -10000
       # x265/AV1 as a LAST RESORT on the everyday HD profile only.
       #
       # These codecs are not "bad" — they are more efficient than x264. They are
@@ -181,6 +205,14 @@ radarr:
         # Golden Rule UHD: blocks x265 encodes with no HDR/DV (SDR 4K is not an upgrade).
         - trash_id: ff204bbcecdd487d1cefcefdbf0c278d  # [Required] Golden Rule UHD
     custom_formats:
+      # DV without HDR10 fallback — hard block. See the Sonarr block above.
+      - trash_ids:
+          - 923b6abef9b17f937fab56cfcf89e1f1  # DV (w/o HDR fallback)
+        assign_scores_to:
+          - name: UHD Bluray + WEB
+            score: -10000
+          - name: HD Bluray + WEB
+            score: -10000
       # x265/AV1 as a LAST RESORT — HD profile ONLY. See the Sonarr block above.
       # "UHD Bluray + WEB" is deliberately NOT listed here: at 2160p, x265 IS the source
       # format, and an SDR x265 4K encode is all compatibility cost with no benefit, so
